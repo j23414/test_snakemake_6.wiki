@@ -5,7 +5,11 @@ The current method is using NIH/NCBI Virus Variation: https://www.ncbi.nlm.nih.g
 Simplified to only fetch accession
 
 ```
-curl "https://www.ncbi.nlm.nih.gov/genomes/VirusVariation/vvsearch2/?fq=%7B%21tag%3DSeqType_s%7DSeqType_s%3A%28%22Nucleotide%22%29&fq=VirusLineageId_ss%3A%282697049%29&q=%2A%3A%2A&cmd=download&dlfmt=csv&fl=genbank_accession%3Aid&email=email%40somewhere.com" > ncbi_gb.ids
+VIRUS_LINEAGE_ID=2697049
+FMT=csv
+EMAIL="email%40somewhere.com"
+
+curl "https://www.ncbi.nlm.nih.gov/genomes/VirusVariation/vvsearch2/?fq=%7B%21tag%3DSeqType_s%7DSeqType_s%3A%28%22Nucleotide%22%29&fq=VirusLineageId_ss%3A%28${VIRUS_LINEAGE_ID}%29&q=%2A%3A%2A&cmd=download&dlfmt=${FMT}&fl=genbank_accession%3Aid&email=${EMAIL}" > ncbi_gb.ids
 
 head ncbi_gb.ids 
 #> genbank_accession
