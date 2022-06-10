@@ -31,3 +31,8 @@ Which seems to recommend `datasets` and `dataformat` but has been in early stage
 
 * https://www.ncbi.nlm.nih.gov/datasets/docs/v1/download-and-install/
 
+There's always the classic Eutils:
+
+* https://www.ncbi.nlm.nih.gov/home/develop/api/
+
+And remote blast was great for getting proper context in a tree, not sure if other databases have that option in the API (fetch 100 of the nearest seqs to my query)
