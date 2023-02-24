@@ -35,9 +35,13 @@ module fetch_sequences:
         )
 
 # 2) Connect inputs and outputs
-use rule fetch_genbank from fetch_sequences as new_ids with:
+use rule fetch_from_genbank from fetch_sequences as fetch_pathogen with:
     params:
         ncbi_taxon_id="101010"
     output:
         genbank_ndjson="data/genbank_pathogen.ndjson"
+```
+
+```
+snakemake --snakefile local.smk -c 1 fetch_pathogen
 ```
