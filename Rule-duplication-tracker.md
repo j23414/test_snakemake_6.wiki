@@ -45,3 +45,69 @@ use rule fetch_from_genbank from fetch_sequences as fetch_pathogen with:
 ```
 snakemake --snakefile local.smk -c 1 fetch_pathogen
 ```
+
+### `fetch_general_geolocation_rules` and `concat_geolocation_rules`
+
+```
+rule fetch_general_geolocation_rules:
+    output:
+        general_geolocation_rules="data/general-geolocation-rules.tsv",
+    params:
+        geolocation_rules_url=config["transform"]["geolocation_rules_url"],
+    shell:
+        """
+        curl {params.geolocation_rules_url} > {output.general_geolocation_rules}
+        """
+
+
+rule concat_geolocation_rules:
+    input:
+        general_geolocation_rules="data/general-geolocation-rules.tsv",
+        local_geolocation_rules=config["transform"]["local_geolocation_rules"],
+    output:
+        all_geolocation_rules="data/all-geolocation-rules.tsv",
+    shell:
+        """
+        cat {input.general_geolocation_rules} {input.local_geolocation_rules} >> {output.all_geolocation_rules}
+        """
+```
+
+* [monkeypox/blob/master/ingest/workflow/snakemake_rules/transform.smk#L16-L36](https://github.com/nextstrain/monkeypox/blob/master/ingest/workflow/snakemake_rules/transform.smk#L16-L36)
+* [rsv/blob/master/ingest/workflow/snakemake_rules/transform.smk#L15-L34](https://github.com/nextstrain/rsv/blob/master/ingest/workflow/snakemake_rules/transform.smk#L15-L34)
+* (code variant1)[zika/blob/ingest/ingest/workflow/snakemake_rules/transform.smk#L16-L47](https://github.com/nextstrain/zika/blob/ingest/ingest/workflow/snakemake_rules/transform.smk#L16-L47) <- this one
+* (code variant1)[dengue/blob/new_ingest/ingest/workflow/snakemake_rules/transform.smk#L16-L47)
+](https://github.com/nextstrain/dengue/blob/new_ingest/ingest/workflow/snakemake_rules/transform.smk#L16-L47)
+* (code variant1)[ebola/blob/ingest/ingest/workflow/snakemake_rules/transform.smk#L16-L47](https://github.com/nextstrain/ebola/blob/ingest/ingest/workflow/snakemake_rules/transform.smk#L16-L47)
+
+```
+from doctest import debug_script
+from snakemake.utils import min_version
+
+# 1) Import rules from modules
+module transform:
+    snakefile:
+        github(
+            "nextstrain/zika",
+            path="ingest/workflow/snakemake_rules/transform.smk",
+            branch="ingest",
+        )
+
+# 2) Connect inputs and outputs
+use rule fetch_general_geolocation_rules from transform with:
+    output:
+        general_geolocation_rules="data/general-geolocation-rules.tsv",
+    params:
+        geolocation_rules_url="https://raw.githubusercontent.com/nextstrain/ncov-ingest/master/source-data/gisaid_geoLocationRules.tsv",
+
+use rule concat_geolocation_rules from transform with:
+    input:
+        general_geolocation_rules="data/general-geolocation-rules.tsv",
+        local_geolocation_rules="source-data/geolocation-rules.tsv",
+    output:
+        all_geolocation_rules="data/all-geolocation-rules.tsv",
+```
+
+```
+touch source-data/geolocation-rules.tsv
+snakemake --snakefile local.smk -c 1 concat_geolocation_rules
+```
