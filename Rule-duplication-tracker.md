@@ -208,7 +208,7 @@ module transform:
     config:
         config
 
-rule transform from transform with:
+use rule transform from transform as transform with:
     input:
         sequences_ndjson="data/genbank_pathogen.ndjson",
         all_geolocation_rules="data/all-geolocation-rules.tsv",
