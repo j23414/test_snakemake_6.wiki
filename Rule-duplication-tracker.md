@@ -83,6 +83,9 @@ rule concat_geolocation_rules:
 from doctest import debug_script
 from snakemake.utils import min_version
 
+if not config:
+    configfile: "config/config.yaml"
+
 # 1) Import rules from modules
 module transform:
     snakefile:
@@ -91,6 +94,8 @@ module transform:
             path="ingest/workflow/snakemake_rules/transform.smk",
             branch="ingest",
         )
+    config:
+        config
 
 # 2) Connect inputs and outputs
 use rule fetch_general_geolocation_rules from transform with:
@@ -108,6 +113,14 @@ use rule concat_geolocation_rules from transform with:
 ```
 
 ```
+mkdir source-data
 touch source-data/geolocation-rules.tsv
+mkdir config
+wget https://raw.githubusercontent.com/nextstrain/zika/ingest/ingest/config/config.yaml
+mv config.yaml config/.
 snakemake --snakefile local.smk -c 1 concat_geolocation_rules
 ```
+
+Needs to pull original config file, push one order down, to allow for multiple config sections per module.
+
+* https://snakemake.readthedocs.io/en/stable/snakefiles/deployment.html#use-with-modules
