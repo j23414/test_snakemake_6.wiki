@@ -1,5 +1,5 @@
 
-### `fetch_from_genbank` rule
+### Fetch from GenBank rule(s)
 
 ```
 rule fetch_from_genbank:
@@ -46,7 +46,7 @@ use rule fetch_from_genbank from fetch_sequences as fetch_pathogen with:
 snakemake --snakefile local.smk -c 1 fetch_pathogen
 ```
 
-### `fetch_general_geolocation_rules` and `concat_geolocation_rules`
+### Geolocation Rules
 
 ```
 rule fetch_general_geolocation_rules:
