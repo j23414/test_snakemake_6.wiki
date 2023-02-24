@@ -221,3 +221,62 @@ use rule transform from transform as transform with:
 ```
 snakemake --snakefile local.smk -c 1 transform
 ```
+
+### Total
+
+```
+from doctest import debug_script
+from snakemake.utils import min_version
+
+if not config:
+    configfile: "config/config.yaml"
+
+# 1) Import rules from modules
+module fetch_sequences:
+    snakefile:
+        github(
+            "nextstrain/zika",
+            path="ingest/workflow/snakemake_rules/fetch_sequences.smk",
+            branch="ingest",
+        )
+
+module transform_module:
+    snakefile:
+        github(
+            "nextstrain/zika",
+            path="ingest/workflow/snakemake_rules/transform.smk",
+            branch="ingest",
+        )
+    config:
+        config
+
+# 2) Connect inputs and outputs
+use rule fetch_from_genbank from fetch_sequences as fetch_pathogen with:
+    params:
+        ncbi_taxon_id="64320"
+    output:
+        genbank_ndjson="data/genbank_pathogen.ndjson"
+
+use rule fetch_general_geolocation_rules from fetch_sequences as fetch_general_geolocation with:
+    output:
+        general_geolocation_rules="data/general-geolocation-rules.tsv",
+    params:
+        geolocation_rules_url=config["transform"]["geolocation_rules_url"],
+
+use rule concat_geolocation_rules from fetch_sequences as concat_geolocation with:
+    input:
+        general_geolocation_rules="data/general-geolocation-rules.tsv",
+        local_geolocation_rules=config["transform"]["local_geolocation_rules"],
+    output:
+        all_geolocation_rules="data/all-geolocation-rules.tsv",
+
+use rule transform from transform_module as transform_pathogen with:
+    input:
+        sequences_ndjson="data/genbank_pathogen.ndjson",
+        all_geolocation_rules="data/all-geolocation-rules.tsv",
+    output:
+        metadata="data/metadata_raw.tsv",
+        sequences="data/sequences.fasta",
+    log:
+        "logs/transform.txt",
+```
