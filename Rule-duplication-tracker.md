@@ -37,7 +37,7 @@ module fetch_sequences:
 # 2) Connect inputs and outputs
 use rule fetch_genbank from fetch_sequences as new_ids with:
     params:
-        serotype_tax_id="101010"
+        ncbi_taxon_id="101010"
     output:
         genbank_ndjson="data/genbank_pathogen.ndjson"
 ```
