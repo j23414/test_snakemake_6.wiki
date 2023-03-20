@@ -222,7 +222,13 @@ use rule transform from transform as transform with:
 snakemake --snakefile local.smk -c 1 transform
 ```
 
-### Total
+### Using Snakemake v6 Modularity features
+
+Since Snakemake v6, snakemake rules can be modularized and connected, reducing rule duplication across repositories. 
+
+* https://snakemake.readthedocs.io/en/stable/snakefiles/modularization.html#snakefiles-modules
+
+An example modular pipeline from `fetch_sequences` through `transform` is provided below:
 
 ```
 from doctest import debug_script
